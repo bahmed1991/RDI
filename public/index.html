@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RDI - Remove Duplicate Images</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗂️</text></svg>">
+</head>
+<body>
+    <!-- ===== HEADER ===== -->
+    <header>
+        <div class="container">
+            <h1>🗂️ RDI - Remove Duplicate Images</h1>
+            <p>Find and remove duplicate images from your directories</p>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="container">
+        <!-- Step 1: Directory Selection -->
+        <section id="directory-section" class="section active">
+            <div class="section-header">
+                <h2>📁 Select Directories</h2>
+                <p>Choose one or more directories to scan for duplicate images</p>
+            </div>
+            
+            <!-- Directory Input -->
+            <div class="directory-input">
+                <div class="input-group">
+                    <input type="text" id="directory-path" placeholder="C:\Users\YourName\Pictures" class="directory-input-field">
+                    <button id="add-directory" class="btn btn-primary">Add Directory</button>
+                </div>
+                <small class="help-text">Enter full directory paths (e.g., C:\Users\YourName\Pictures)</small>
+            </div>
+
+            <!-- Directory List -->
+            <div id="directory-list" class="directory-list"></div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button id="scan-btn" class="btn btn-success btn-large" disabled>
+                    <span class="btn-icon">🔍</span>
+                    Scan for Duplicates
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 2: Loading/Progress -->
+        <section id="loading-section" class="section">
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <h3 id="loading-text">Scanning directories...</h3>
+                <p id="loading-detail">This may take a few moments</p>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Results -->
+        <section id="results-section" class="section">
+            <div class="section-header">
+                <h2>🎯 Duplicate Images Found</h2>
+                <!-- Statistics Display -->
+                <div class="stats-container">
+                    <div class="stat">
+                        <span class="stat-number" id="total-duplicates">0</span>
+                        <span class="stat-label">Duplicates</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number" id="total-groups">0</span>
+                        <span class="stat-label">Groups</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number" id="potential-savings">0 MB</span>
+                        <span class="stat-label">Potential Savings</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Controls -->
+            <div class="results-controls">
+                <div class="bulk-actions">
+                    <button id="select-all" class="btn btn-secondary">Select All</button>
+                    <button id="select-none" class="btn btn-secondary">Deselect All</button>
+                    <button id="select-suggested" class="btn btn-secondary">Select Suggested</button>
+                </div>
+                <div class="delete-actions">
+                    <button id="delete-selected" class="btn btn-danger" disabled>
+                        <span class="btn-icon">🗑️</span>
+                        Delete Selected (<span id="selected-count">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Duplicate Groups Container -->
+            <div id="duplicate-groups" class="duplicate-groups"></div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button id="new-scan" class="btn btn-primary">
+                    <span class="btn-icon">🔄</span>
+                    New Scan
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 4: No Results -->
+        <section id="no-results-section" class="section">
+            <div class="no-results">
+                <div class="no-results-icon">✨</div>
+                <h3>No Duplicate Images Found</h3>
+                <p>Great! Your selected directories don't contain any duplicate images.</p>
+                <button id="scan-again" class="btn btn-primary">
+                    <span class="btn-icon">🔄</span>
+                    Scan Different Directories
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== MODALS ===== -->
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚠️ Confirm Deletion</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="delete-count">0</strong> image(s)?</p>
+                <p class="warning-text">This action cannot be undone!</p>
+                <div id="deletion-list" class="deletion-preview"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="confirm-delete" class="btn btn-danger">Yes, Delete</button>
+                <button id="cancel-delete" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Preview Modal -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="preview-title">Image Preview</h3>
+                <button class="modal-close" id="preview-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="preview-content" class="preview-content">
+                    <img id="preview-image" src="" alt="Preview" class="preview-image">
+                    <div id="preview-info" class="preview-info"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="container">
+            <p>RDI - Built by B Ahmed</p>
+        </div>
+    </footer>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script src="app.js"></script>
+</body>
+</html>
